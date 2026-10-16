@@ -3,7 +3,7 @@
 Build battleoforigins.com's Kickstarter preview page from the designer's PDF.
 
     python3 kickstarter/tools/build.py [path/to/preview.pdf]
-    python3 kickstarter/tools/build.py --html-only      # rewrite /index.html from strips.json, strips untouched
+    python3 kickstarter/tools/build.py --html-only      # rewrite /kickstarter/index.html from strips.json, strips untouched
 
 What it does
   1. Renders every PDF page at DPI (default 100 -> 2040px wide, the native
@@ -14,7 +14,8 @@ What it does
   3. Slices each page into strips (~STRIP_H px tall) so phones never have to
      decode a 17,000px-tall image and the browser can lazy-load as you scroll.
   4. Writes kickstarter/img/NN.jpg + NN.webp, kickstarter/og.jpg (link card),
-     and the root index.html that stacks the strips gap-free.
+     and kickstarter/index.html that stacks the strips gap-free (the root index.html is the
+     signup page since 10/16/2026, CARD-BSU; the preview lives at /kickstarter/).
 
 The column (the .ks rule in write_index) is as wide as the screen's HEIGHT allows:
 max-width: clamp(500px, 82vh, 960px). The opening of page 1 (GET READY FOR, the
@@ -23,7 +24,7 @@ art) is 1.21x as tall as the column is wide, so at 82vh it ends ~1% above the
 bottom of the first screen on any laptop or desktop (6-8 px at 620-950 px tall);
 960px is the old fixed width (the cap), 500px the floor for windows shorter than
 ~610 px. Phones and tablets are narrower than the clamp and stay edge to edge.
-This file owns index.html: edit the rule HERE, then run --html-only.
+This file owns kickstarter/index.html: edit the rule HERE, then run --html-only.
 
 Requires: poppler (pdftocairo, pdfinfo) + Pillow with WebP.
 Source PDF lives in kickstarter/src/ (gitignored - 81 MB).
@@ -126,8 +127,8 @@ def write_index(strips):
         else:
             load = ' loading="lazy"'
         tags.append(
-            f'<picture><source type="image/webp" srcset="kickstarter/img/{stem}.webp">'
-            f'<img src="kickstarter/img/{stem}.jpg" width="{w}" height="{h}" alt=""{load} decoding="async"></picture>'
+            f'<picture><source type="image/webp" srcset="img/{stem}.webp">'
+            f'<img src="img/{stem}.jpg" width="{w}" height="{h}" alt=""{load} decoding="async"></picture>'
         )
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -137,7 +138,7 @@ def write_index(strips):
 <title>Battle of Origins — Trading Card Game</title>
 <meta name="description" content="Get ready for Battle of Origins: a new trading card game where players face off in a fast-paced 1v1 battle of dice, cards, luck and wit. Kickstarter preview.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://battleoforigins.com/">
+<meta property="og:url" content="https://battleoforigins.com/kickstarter/">
 <meta property="og:title" content="Battle of Origins — Trading Card Game">
 <meta property="og:description" content="A fast-paced 1v1 battle of dice, cards, luck and wit. Coming to Kickstarter.">
 <meta property="og:image" content="https://battleoforigins.com/kickstarter/og.jpg">
@@ -161,13 +162,13 @@ def write_index(strips):
 </body>
 </html>
 '''
-    with open(os.path.join(ROOT, 'index.html'), 'w') as f:
+    with open(os.path.join(ROOT, 'kickstarter', 'index.html'), 'w') as f:
         f.write(html)
-    print('wrote index.html')
+    print('wrote kickstarter/index.html')
 
 
 def rebuild_html():
-    """--html-only: regenerate /index.html from strips.json without touching a strip."""
+    """--html-only: regenerate /kickstarter/index.html from strips.json without touching a strip."""
     with open(os.path.join(ROOT, 'kickstarter', 'strips.json')) as f:
         strips = [(s['file'], s['w'], s['h'], s['page'], s['y']) for s in json.load(f)]
     print(f'{len(strips)} strips from strips.json')
